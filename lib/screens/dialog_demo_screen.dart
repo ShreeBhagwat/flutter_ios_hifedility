@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../ui_mode/ui_mode_controller.dart';
+import '../widgets/mode_toggle.dart';
 
 class DialogDemoScreen extends StatelessWidget {
   const DialogDemoScreen({super.key});
@@ -9,8 +10,8 @@ class DialogDemoScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final ios = UiModeController.instance.iosMode;
 
-    if (ios) return _buildCupertino(context);
-    return _buildMaterial(context);
+    final content = ios ? _buildCupertino(context) : _buildMaterial(context);
+    return WithModeToggle(child: content);
   }
 
   Widget _buildCupertino(BuildContext context) {
@@ -192,7 +193,7 @@ class DialogDemoScreen extends StatelessWidget {
   void _showCupertinoAlert(BuildContext context) {
     showCupertinoDialog(
       context: context,
-      builder: (_) => CupertinoAlertDialog(
+      builder: (dialogContext) => CupertinoAlertDialog(
         title: const Text('iOS Alert'),
         content: const Text(
           'This is a native Cupertino alert dialog with blur background '
@@ -201,7 +202,7 @@ class DialogDemoScreen extends StatelessWidget {
         actions: [
           CupertinoDialogAction(
             child: const Text('OK'),
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(dialogContext),
           ),
         ],
       ),
@@ -211,7 +212,7 @@ class DialogDemoScreen extends StatelessWidget {
   void _showCupertinoConfirm(BuildContext context) {
     showCupertinoDialog(
       context: context,
-      builder: (_) => CupertinoAlertDialog(
+      builder: (dialogContext) => CupertinoAlertDialog(
         title: const Text('Delete All Todos?'),
         content: const Text(
           'This action cannot be undone. All your todos will be permanently deleted.',
@@ -219,12 +220,12 @@ class DialogDemoScreen extends StatelessWidget {
         actions: [
           CupertinoDialogAction(
             child: const Text('Cancel'),
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(dialogContext),
           ),
           CupertinoDialogAction(
             isDestructiveAction: true,
             child: const Text('Delete'),
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(dialogContext),
           ),
         ],
       ),
@@ -234,30 +235,30 @@ class DialogDemoScreen extends StatelessWidget {
   void _showCupertinoActionSheet(BuildContext context) {
     showCupertinoModalPopup(
       context: context,
-      builder: (_) => CupertinoActionSheet(
+      builder: (sheetContext) => CupertinoActionSheet(
         title: const Text('Sort Todos'),
         message: const Text('Choose how to sort your todo list'),
         actions: [
           CupertinoActionSheetAction(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(sheetContext),
             child: const Text('By Date Created'),
           ),
           CupertinoActionSheetAction(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(sheetContext),
             child: const Text('By Category'),
           ),
           CupertinoActionSheetAction(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(sheetContext),
             child: const Text('Alphabetically'),
           ),
           CupertinoActionSheetAction(
             isDestructiveAction: true,
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(sheetContext),
             child: const Text('Reset Order'),
           ),
         ],
         cancelButton: CupertinoActionSheetAction(
-          onPressed: () => Navigator.pop(context),
+          onPressed: () => Navigator.pop(sheetContext),
           child: const Text('Cancel'),
         ),
       ),
@@ -267,10 +268,10 @@ class DialogDemoScreen extends StatelessWidget {
   void _showCupertinoModal(BuildContext context) {
     showCupertinoModalPopup(
       context: context,
-      builder: (_) => Container(
+      builder: (modalContext) => Container(
         height: 320,
         decoration: BoxDecoration(
-          color: CupertinoColors.systemBackground.resolveFrom(context),
+          color: CupertinoColors.systemBackground.resolveFrom(modalContext),
           borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
         ),
         child: SafeArea(
@@ -302,7 +303,7 @@ class DialogDemoScreen extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 16,
                     color:
-                        CupertinoColors.secondaryLabel.resolveFrom(context),
+                        CupertinoColors.secondaryLabel.resolveFrom(modalContext),
                   ),
                 ),
               ),
@@ -313,7 +314,7 @@ class DialogDemoScreen extends StatelessWidget {
                 child: SizedBox(
                   width: double.infinity,
                   child: CupertinoButton.filled(
-                    onPressed: () => Navigator.pop(context),
+                    onPressed: () => Navigator.pop(modalContext),
                     child: const Text('Dismiss'),
                   ),
                 ),
@@ -438,7 +439,7 @@ class DialogDemoScreen extends StatelessWidget {
   void _showMaterialAlert(BuildContext context) {
     showDialog(
       context: context,
-      builder: (_) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         title: const Text('Material Alert'),
         content: const Text(
           'This is a standard Material alert dialog. Compare this with '
@@ -446,7 +447,7 @@ class DialogDemoScreen extends StatelessWidget {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(dialogContext),
             child: const Text('OK'),
           ),
         ],
@@ -457,18 +458,18 @@ class DialogDemoScreen extends StatelessWidget {
   void _showMaterialConfirm(BuildContext context) {
     showDialog(
       context: context,
-      builder: (_) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         title: const Text('Delete All Todos?'),
         content: const Text(
           'This action cannot be undone. All your todos will be permanently deleted.',
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(dialogContext),
             child: const Text('Cancel'),
           ),
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(dialogContext),
             child: const Text('Delete', style: TextStyle(color: Colors.red)),
           ),
         ],
@@ -479,7 +480,7 @@ class DialogDemoScreen extends StatelessWidget {
   void _showMaterialBottomSheet(BuildContext context) {
     showModalBottomSheet(
       context: context,
-      builder: (_) => Padding(
+      builder: (sheetContext) => Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -487,28 +488,28 @@ class DialogDemoScreen extends StatelessWidget {
           children: [
             Text(
               'Sort Todos',
-              style: Theme.of(context).textTheme.titleLarge,
+              style: Theme.of(sheetContext).textTheme.titleLarge,
             ),
             const SizedBox(height: 8),
             Text(
               'Choose how to sort your todo list',
-              style: Theme.of(context).textTheme.bodySmall,
+              style: Theme.of(sheetContext).textTheme.bodySmall,
             ),
             const SizedBox(height: 16),
             ListTile(
               leading: const Icon(Icons.calendar_today),
               title: const Text('By Date Created'),
-              onTap: () => Navigator.pop(context),
+              onTap: () => Navigator.pop(sheetContext),
             ),
             ListTile(
               leading: const Icon(Icons.category),
               title: const Text('By Category'),
-              onTap: () => Navigator.pop(context),
+              onTap: () => Navigator.pop(sheetContext),
             ),
             ListTile(
               leading: const Icon(Icons.sort_by_alpha),
               title: const Text('Alphabetically'),
-              onTap: () => Navigator.pop(context),
+              onTap: () => Navigator.pop(sheetContext),
             ),
             const SizedBox(height: 8),
           ],

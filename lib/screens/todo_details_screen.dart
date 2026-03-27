@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../models/todo.dart';
 import '../ui_mode/ui_mode_controller.dart';
+import '../widgets/mode_toggle.dart';
 
 class TodoDetailsScreen extends StatefulWidget {
   final Todo todo;
@@ -27,16 +28,18 @@ class _TodoDetailsScreenState extends State<TodoDetailsScreen> {
   void _deleteTodo() {
     final ios = UiModeController.instance.iosMode;
 
+    final navigator = Navigator.of(context);
+
     if (ios) {
       showCupertinoDialog(
         context: context,
-        builder: (_) => CupertinoAlertDialog(
+        builder: (dialogContext) => CupertinoAlertDialog(
           title: const Text('Delete Todo?'),
           content: const Text('This action cannot be undone.'),
           actions: [
             CupertinoDialogAction(
               child: const Text('Cancel'),
-              onPressed: () => Navigator.pop(context),
+              onPressed: () => Navigator.pop(dialogContext),
             ),
             CupertinoDialogAction(
               isDestructiveAction: true,
@@ -44,8 +47,8 @@ class _TodoDetailsScreenState extends State<TodoDetailsScreen> {
               onPressed: () {
                 TodoStore.instance.remove(widget.todo.id);
                 widget.onChanged();
-                Navigator.pop(context); // close dialog
-                Navigator.pop(context); // go back
+                Navigator.pop(dialogContext); // close dialog
+                navigator.pop(); // go back
               },
             ),
           ],
@@ -54,20 +57,20 @@ class _TodoDetailsScreenState extends State<TodoDetailsScreen> {
     } else {
       showDialog(
         context: context,
-        builder: (_) => AlertDialog(
+        builder: (dialogContext) => AlertDialog(
           title: const Text('Delete Todo?'),
           content: const Text('This action cannot be undone.'),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(context),
+              onPressed: () => Navigator.pop(dialogContext),
               child: const Text('Cancel'),
             ),
             TextButton(
               onPressed: () {
                 TodoStore.instance.remove(widget.todo.id);
                 widget.onChanged();
-                Navigator.pop(context);
-                Navigator.pop(context);
+                Navigator.pop(dialogContext);
+                navigator.pop();
               },
               child: const Text(
                 'Delete',
@@ -93,8 +96,9 @@ class _TodoDetailsScreenState extends State<TodoDetailsScreen> {
     final ios = UiModeController.instance.iosMode;
     final todo = widget.todo;
 
-    if (ios) return _buildCupertino(context, todo);
-    return _buildMaterial(context, todo);
+    final content =
+        ios ? _buildCupertino(context, todo) : _buildMaterial(context, todo);
+    return WithModeToggle(child: content);
   }
 
   Widget _buildCupertino(BuildContext context, Todo todo) {

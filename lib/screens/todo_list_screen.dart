@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../models/todo.dart';
 import '../ui_mode/ui_mode_controller.dart';
+import '../widgets/mode_toggle.dart';
 import 'add_todo_screen.dart';
 import 'todo_details_screen.dart';
 import 'settings_screen.dart';
@@ -157,7 +158,7 @@ class _TodoListBodyState extends State<_TodoListBody> {
     final todos = TodoStore.instance.todos;
 
     if (ios) {
-      return CupertinoPageScaffold(
+      return WithModeToggle(child: CupertinoPageScaffold(
         child: CustomScrollView(
           physics: const BouncingScrollPhysics(
             parent: AlwaysScrollableScrollPhysics(),
@@ -207,11 +208,11 @@ class _TodoListBodyState extends State<_TodoListBody> {
               ),
           ],
         ),
-      );
+      ));
     }
 
     // Material mode
-    return Scaffold(
+    return WithModeToggle(child: Scaffold(
       appBar: AppBar(
         title: const Text('Todos'),
       ),
@@ -253,7 +254,7 @@ class _TodoListBodyState extends State<_TodoListBody> {
                 );
               },
             ),
-    );
+    ));
   }
 }
 

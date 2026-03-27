@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../models/todo.dart';
 import '../ui_mode/ui_mode_controller.dart';
+import '../widgets/mode_toggle.dart';
 
 class AddTodoScreen extends StatefulWidget {
   final VoidCallback onAdded;
@@ -49,13 +50,13 @@ class _AddTodoScreenState extends State<AddTodoScreen> {
     if (ios) {
       showCupertinoDialog(
         context: context,
-        builder: (_) => CupertinoAlertDialog(
+        builder: (dialogContext) => CupertinoAlertDialog(
           title: const Text('Missing Title'),
           content: const Text('Please enter a title for your todo.'),
           actions: [
             CupertinoDialogAction(
               child: const Text('OK'),
-              onPressed: () => Navigator.pop(context),
+              onPressed: () => Navigator.pop(dialogContext),
             ),
           ],
         ),
@@ -63,12 +64,12 @@ class _AddTodoScreenState extends State<AddTodoScreen> {
     } else {
       showDialog(
         context: context,
-        builder: (_) => AlertDialog(
+        builder: (dialogContext) => AlertDialog(
           title: const Text('Missing Title'),
           content: const Text('Please enter a title for your todo.'),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(context),
+              onPressed: () => Navigator.pop(dialogContext),
               child: const Text('OK'),
             ),
           ],
@@ -88,8 +89,8 @@ class _AddTodoScreenState extends State<AddTodoScreen> {
   Widget build(BuildContext context) {
     final ios = UiModeController.instance.iosMode;
 
-    if (ios) return _buildCupertino(context);
-    return _buildMaterial(context);
+    final content = ios ? _buildCupertino(context) : _buildMaterial(context);
+    return WithModeToggle(child: content);
   }
 
   Widget _buildCupertino(BuildContext context) {

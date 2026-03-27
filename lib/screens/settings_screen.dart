@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../ui_mode/ui_mode_controller.dart';
+import '../widgets/mode_toggle.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -18,8 +19,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget build(BuildContext context) {
     final ios = UiModeController.instance.iosMode;
 
-    if (ios) return _buildCupertino(context);
-    return _buildMaterial(context);
+    final content = ios ? _buildCupertino(context) : _buildMaterial(context);
+    return WithModeToggle(child: content);
   }
 
   Widget _buildCupertino(BuildContext context) {
